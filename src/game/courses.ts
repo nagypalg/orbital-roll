@@ -1,0 +1,347 @@
+import type { CourseDef } from './course';
+
+// Legend: . track  = pad  o hole  s slow  b boost  j auto-jump  r rebound  x swap  w warp
+// Rows are listed from the start line forward; `*N` repeats a row.
+// Time limits are tuned against a search bot: a perfect run uses roughly half the clock.
+
+export const COURSES: CourseDef[] = [
+  {
+    name: 'Liftoff',
+    timeLimit: 34,
+    multiplier: 1,
+    layout: `
+=====*3
+.....*14
+o....*4
+oo...*4
+ooo..*4
+.....*6
+..ooo*4
+...oo*4
+.....*6
+.o.o.*6
+.....*6
+bb.bb*1
+.....*12
+o...o*6
+oo.oo*6
+.....*4
+.ooo.*3
+.....*8
+..b..*1
+.....*10
+ooooo*2
+.....*12
+o.o.o*3
+.....*8
+....o*4
+...oo*4
+..ooo*4
+.oooo*4
+..ooo*4
+...oo*4
+.....*8
+oo.oo*3
+o...o*3
+.....*6
+b...b*1
+.....*10
+.o.o.*3
+o.o.o*3
+.o.o.*3
+.....*8
+ooooo*2
+.....*10
+=====*4
+`,
+  },
+  {
+    name: 'Hop Field',
+    timeLimit: 28,
+    multiplier: 1,
+    layout: `
+=====*3
+.....*10
+jjjjj*1
+.....*1
+ooooo*3
+.....*8
+.j.j.*1
+.....*1
+ooooo*3
+.....*8
+oo.oo*6
+.....*4
+j...j*1
+.....*1
+ooooo*3
+.....*6
+ooooo*2
+.....*8
+..j..*1
+.....*1
+ooooo*4
+.....*6
+.ooo.*8
+.....*4
+ooooo*2
+.....*4
+ooooo*2
+.....*8
+j.o.j*1
+..o..*1
+ooooo*3
+.....*6
+.....*4
+o.j.o*1
+o...o*1
+ooooo*3
+.....*3
+ooo..*4
+.....*2
+..ooo*4
+.....*4
+jj.jj*1
+.....*1
+ooooo*3
+.....*1
+jjjjj*1
+.....*1
+ooooo*3
+.....*10
+=====*4
+`,
+  },
+  {
+    name: 'Slipstream',
+    timeLimit: 22,
+    multiplier: 2,
+    layout: `
+=====*3
+.....*8
+b...b*1
+.....*6
+ssss.*1
+.....*6
+.sss.*2
+.....*6
+b.s.b*1
+.....*3
+ooooo*2
+.....*6
+s.b.s*1
+.....*4
+.ooo.*4
+.....*4
+bbbbb*1
+.....*2
+ooooo*3
+.....*6
+sssss*1
+.....*3
+o...o*8
+.....*3
+..b..*1
+.....*2
+.o.o.*4
+.....*6
+s...s*6
+ss.ss*6
+.....*4
+b.o.b*1
+..o..*6
+.....*4
+.sss.*1
+o...o*4
+.....*3
+sbsbs*1
+.....*4
+ooooo*3
+.....*4
+.s.s.*3
+s.s.s*3
+.....*4
+bbbbb*1
+.....*4
+ooooo*4
+.....*8
+=====*4
+`,
+  },
+  {
+    name: 'Mirror Belt',
+    timeLimit: 25,
+    multiplier: 2,
+    layout: `
+=====*3
+.....*8
+xxxxx*10
+.....*4
+xxxxx*2
+x.ooo*4
+xxxxx*3
+ooo.x*4
+xxxxx*3
+.....*4
+jjjjj*1
+.....*1
+ooooo*3
+.....*4
+x...x*2
+xo.ox*6
+x...x*2
+.....*4
+xxxxx*2
+o.x.o*6
+xxxxx*2
+.....*6
+x.x.x*8
+.....*4
+xxooo*4
+xxxxx*4
+ooxxx*4
+xxxxx*4
+.....*4
+oxxxo*6
+.....*2
+jxxxj*1
+xxxxx*1
+ooooo*3
+.....*4
+xx.xx*4
+.ooo.*4
+xx.xx*4
+.....*8
+=====*4
+`,
+  },
+  {
+    name: 'Rebound Ring',
+    timeLimit: 22,
+    multiplier: 3,
+    layout: `
+=====*3
+.....*8
+rr.rr*1
+.....*6
+r.rrr*1
+.....*6
+rrr.r*1
+.....*4
+b...b*1
+.....*4
+.rrr.*1
+.....*6
+ooo..*4
+.....*2
+..rrr*1
+.....*4
+r...r*1
+.ooo.*4
+.....*4
+jjjjj*1
+.....*1
+ooooo*3
+.....*4
+rr.rr*1
+.....*2
+s.s.s*1
+.....*6
+rrrr.*1
+.....*3
+.rrrr*1
+.....*3
+rr.rr*1
+.....*4
+o...o*6
+.r.r.*1
+.....*4
+bbbbb*1
+.....*2
+ooooo*3
+.....*3
+r.r.r*1
+.....*3
+.r.r.*1
+.....*3
+oo.oo*4
+.....*4
+rr.rr*1
+.....*8
+=====*4
+`,
+  },
+  {
+    name: 'Event Horizon',
+    timeLimit: 20,
+    multiplier: 4,
+    layout: `
+=====*3
+.....*8
+..w..*1
+.....*6
+o...o*6
+.....*4
+oo.oo*6
+.....*4
+r...r*1
+.....*4
+xxxxx*4
+xo.ox*4
+xxxxx*2
+.....*4
+b.j.b*1
+.....*1
+ooooo*3
+.....*4
+.ooo.*4
+.....*3
+ss.ss*1
+.....*4
+w...w*1
+.....*4
+o.o.o*6
+.....*4
+rrr..*1
+.....*3
+..rrr*1
+.....*3
+jjjjj*1
+.....*1
+ooooo*4
+.....*4
+xxxxx*3
+oox..*4
+xxxxx*3
+.....*6
+.ooo.*4
+o...o*4
+.ooo.*4
+.....*4
+s.w.s*1
+.....*4
+xxxxx*4
+x.o.x*4
+xxxxx*2
+.....*3
+r.r.r*1
+.....*3
+oo.oo*6
+.....*3
+j.j.j*1
+.....*1
+ooooo*4
+.....*3
+sssss*1
+.....*4
+o.o.o*4
+.o.o.*4
+.....*4
+rr.rr*1
+.....*3
+ooooo*3
+.....*8
+=====*4
+`,
+  },
+];
