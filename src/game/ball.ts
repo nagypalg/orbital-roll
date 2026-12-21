@@ -20,8 +20,7 @@ export const PHYS = {
   jumpVelocity: 6,
   autoJumpVelocity: 7.5,
   fallTime: 1.1,
-  respawnBack: 2, // rows behind the fall point
-  respawnSpeed: 2,
+  respawnSpeed: 3,
   radius: 0.32,
 } as const;
 
@@ -92,7 +91,6 @@ export function stepBall(b: Ball, course: Course, input: BallInput, jumps: numbe
     b.falling -= dt;
     b.vy -= PHYS.gravity * dt;
     b.y += b.vy * dt;
-    b.z += b.vz * dt * 0.3;
     if (b.falling <= 0) {
       respawn(b, course);
       events.push('respawn');
@@ -201,14 +199,17 @@ export function stepBall(b: Ball, course: Course, input: BallInput, jumps: numbe
   return events;
 }
 
-/** Puts the ball back on solid track a little behind where it fell. */
+/**
+ * Puts the ball back on the nearest plain tile at or past where it fell, so a
+ * gap never has to be jumped from a standstill. The fall itself costs the time.
+ */
 function respawn(b: Ball, course: Course): void {
-  let row = Math.max(0, Math.floor(b.z) - PHYS.respawnBack);
-  for (; row >= 0; row--) {
+  let row = Math.max(0, Math.floor(b.z));
+  for (; row < course.rows.length; row++) {
     const tiles = course.rows[row]!;
     let best = -1;
     for (let lane = 0; lane < LANES; lane++) {
-      if (tiles[lane] === Tile.Hole) continue;
+      if (tiles[lane] !== Tile.Normal && tiles[lane] !== Tile.Pad) continue;
       if (best < 0 || Math.abs(lane + 0.5 - b.x) < Math.abs(best + 0.5 - b.x)) best = lane;
     }
     if (best >= 0) {
@@ -216,7 +217,7 @@ function respawn(b: Ball, course: Course): void {
       break;
     }
   }
-  b.z = Math.max(0, row) + 0.5;
+  b.z = row + 0.5;
   b.y = 0;
   b.vx = 0;
   b.vy = 0;

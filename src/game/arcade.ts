@@ -73,6 +73,8 @@ export function stepArcade(a: Arcade, input: BallInput, dt: number): void {
 
   a.events = stepBall(a.ball, a.course, input, a.jumps, dt);
   if (a.events.includes('jump')) a.jumps--;
+  // Rows skipped by a respawn past a hole are not scored.
+  if (a.events.includes('respawn')) a.scoredRow = Math.max(a.scoredRow, Math.min(Math.floor(a.ball.z), a.course.finishRow));
 
   const row = Math.min(Math.floor(a.ball.z), a.course.finishRow);
   if (row > a.scoredRow) {

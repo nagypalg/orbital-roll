@@ -47,14 +47,27 @@ describe('parseCourse', () => {
 });
 
 describe('ball', () => {
-  it('falls into a hole and respawns on solid track behind it', () => {
-    const { b, events } = rollTo('=====\n.....*6\nooooo*2\n.....*4\n=====', 20);
+  it('respawns past a full-width gap and can finish with no jumps left', () => {
+    const layout = '=====\n.....*6\nooooo*4\nrr.rr\n.....*4\n=====';
+    const c = parseCourse(course(layout));
+    const b = createBall(c);
+    b.vz = 6;
+    const events: string[] = [];
+    for (let i = 0; i < 1200 && b.z < c.finishRow; i++) events.push(...stepBall(b, c, { ...idle, up: true }, 0, DT));
     expect(events).toContain('fall');
-    const c = parseCourse(course('=====\n.....*6\nooooo*2\n.....*4\n====='));
-    for (let i = 0; i < 200 && b.falling > 0; i++) stepBall(b, c, idle, 7, DT);
-    expect(b.falling).toBe(0);
-    expect(b.z).toBeLessThan(7);
-    expect(c.rows[Math.floor(b.z)]![Math.floor(b.x)]).not.toBe(Tile.Hole);
+    expect(events).toContain('respawn');
+    expect(events).not.toContain('rebound');
+    expect(b.z).toBeGreaterThanOrEqual(c.finishRow);
+  });
+
+  it('respawns beside a partial hole on a plain tile in the same row', () => {
+    const c = parseCourse(course('=====\n.....*4\noo...*4\n.....*4\n====='));
+    const b = createBall(c);
+    b.x = 0.5;
+    b.vz = 6;
+    for (let i = 0; i < 300 && !stepBall(b, c, idle, 7, DT).includes('respawn'); i++);
+    expect(Math.floor(b.z)).toBe(5);
+    expect(Math.floor(b.x)).toBe(2);
   });
 
   it('falls when it rolls off the side of the track', () => {
@@ -181,6 +194,15 @@ describe('arcade', () => {
     nextCourse(a);
     run(a, { up: true });
     expect(a.phase).toBe('victory');
+  });
+
+  it('does not score rows skipped by a respawn', () => {
+    const a = createArcade([course('=====*2\nooooo*10\n.....*2\n=====*2', 30), course('=====*2\n.....*2\n=====*2', 30)]);
+    a.ball.vz = 6;
+    run(a, { up: true });
+    expect(a.phase).toBe('cleared');
+    // Only the hole's first row, the two rows after the gap and the finish line count.
+    expect(a.score - a.lastBonus).toBeLessThanOrEqual(4 * 10);
   });
 
   it('restart puts back the score, time and jumps the course began with', () => {
