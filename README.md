@@ -1,0 +1,40 @@
+# Orbital Roll
+
+A browser arcade racer: roll an orb down a five-lane track floating in space, use the coloured tiles, jump the gaps and beat the clock. Inspired by the 1986 home-computer classic *Trailblazer*; all names, art and courses are original.
+
+**Play:** https://nagypalg.github.io/orbital-roll/
+
+## Controls
+
+| Key | Action |
+|---|---|
+| ← → | Steer |
+| ↑ ↓ | Speed up / slow down |
+| Space / Enter | Jump (hold for higher) |
+| P / Esc | Pause |
+| R | Restart the course |
+
+## Rules
+
+- 7 jumps per course; unused jumps carry over, up to 9.
+- The clock starts when you leave the start pad. Leftover time carries into the next course.
+- Run out of time and the game is over.
+
+| Tile | Effect |
+|---|---|
+| Green | Boost |
+| Red | Drag (slows you down) |
+| Blue | Launcher (free jump) |
+| Purple | Bumper (knocks you back) |
+| Amber | Mirror (left/right swapped) |
+| White | Warp (top speed until you crash) |
+| Black gap | Hole |
+
+## Development
+
+```bash
+npm install
+npm run dev      # local dev server
+npm test         # rules, physics and course-solvability tests
+npm run build    # static site in dist/
+```
