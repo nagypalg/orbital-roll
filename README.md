@@ -38,3 +38,7 @@ npm run dev      # local dev server
 npm test         # rules, physics and course-solvability tests
 npm run build    # static site in dist/
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Gabor Nagypal

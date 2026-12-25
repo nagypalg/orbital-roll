@@ -2,6 +2,7 @@
   "name": "orbital-roll",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Orbital Roll: a browser arcade racer on a five-lane track in space.",
   "type": "module",
   "scripts": {
