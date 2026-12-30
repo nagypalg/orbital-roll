@@ -1,6 +1,6 @@
 import { createArcade, nextCourse, restartCourse, stepArcade, togglePause, type Arcade } from './game/arcade';
 import { COURSES } from './game/courses';
-import { Keyboard } from './input';
+import { GameInput } from './input';
 import { Renderer, type Screen } from './render/renderer';
 
 const STEP = 1 / 60;
@@ -8,7 +8,9 @@ const HIGH_SCORE_KEY = 'orbital-roll.highscore';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new Renderer(canvas);
-const keyboard = new Keyboard(window);
+const stage = document.getElementById('stage')!;
+const touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+const input = new GameInput(window, document.getElementById('controls')!);
 
 let screen: Screen = 'title';
 let arcade: Arcade = createArcade(COURSES);
@@ -26,30 +28,33 @@ function saveHighScore(): void {
 }
 
 function handleCommands(): void {
-  for (const cmd of keyboard.takeCommands()) {
+  for (const cmd of input.takeCommands()) {
     if (screen === 'title') {
       if (cmd === 'confirm') {
         arcade = createArcade(COURSES);
         screen = 'game';
         courseTime = 0;
         courseIndex = 0;
-        keyboard.clearJump();
+        input.resetTouch();
       }
       continue;
     }
     switch (arcade.phase) {
       case 'playing':
       case 'paused':
-        if (cmd === 'pause') togglePause(arcade);
-        else if (cmd === 'restart') {
+        if (cmd === 'pause') {
+          togglePause(arcade);
+          input.resetTouch(true);
+        } else if (cmd === 'restart') {
           restartCourse(arcade);
+          input.resetTouch();
           courseTime = 0;
         }
         break;
       case 'cleared':
         if (cmd === 'confirm') {
           nextCourse(arcade);
-          keyboard.clearJump();
+          input.resetTouch();
         }
         break;
       case 'gameover':
@@ -70,7 +75,7 @@ function frame(now: number): void {
     acc += dt;
     while (acc >= STEP) {
       acc -= STEP;
-      stepArcade(arcade, keyboard.ballInput(), STEP);
+      stepArcade(arcade, input.ballInput(), STEP);
       renderer.onEvents(arcade.events, arcade);
       if (arcade.phase === 'gameover' || arcade.phase === 'victory') saveHighScore();
     }
@@ -83,11 +88,21 @@ function frame(now: number): void {
     acc = 0;
   }
 
-  renderer.render({ screen, arcade, highScore, courseTime, time }, dt);
+  if (touch) {
+    const mode = screen === 'title' ? screen : arcade.phase;
+    if (document.body.dataset.mode !== mode) {
+      document.body.dataset.mode = mode;
+      if (mode !== 'playing' && mode !== 'paused') input.resetTouch();
+    }
+  }
+  renderer.render({ touch, screen, arcade, highScore, courseTime, time }, dt);
   requestAnimationFrame(frame);
 }
 
-window.addEventListener('resize', () => renderer.resize());
-renderer.resize();
+function resize(): void {
+  renderer.resize(stage.clientWidth, stage.clientHeight);
+}
+new ResizeObserver(resize).observe(stage);
+resize();
 canvas.focus();
 requestAnimationFrame(frame);

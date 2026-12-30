@@ -1,66 +1,103 @@
 import type { BallInput } from './game/ball';
 
 export type Command = 'confirm' | 'pause' | 'restart';
+type Action = Command | 'left' | 'right' | 'up' | 'brake' | 'jump' | 'roll';
 
-const GAME_KEYS: Record<string, true> = {
-  ArrowLeft: true,
-  ArrowRight: true,
-  ArrowUp: true,
-  ArrowDown: true,
-  Space: true,
-  Enter: true,
-  KeyP: true,
-  Escape: true,
-  KeyR: true,
-};
+const keys = new Map<string, Action>([
+  ['ArrowLeft', 'left'], ['ArrowRight', 'right'], ['ArrowUp', 'up'], ['ArrowDown', 'brake'],
+  ['Space', 'jump'], ['Enter', 'jump'], ['KeyP', 'pause'], ['Escape', 'pause'], ['KeyR', 'restart'],
+]);
 
-/** Tracks held keys plus one-shot presses consumed once per fixed step. */
-export class Keyboard {
-  private held = new Set<string>();
+export class GameInput {
+  private held = new Map<string | number, Action>();
+  private rolling = false;
   private jumpQueued = false;
   private commands: Command[] = [];
 
-  constructor(target: Window) {
+  constructor(target: Window, private controls: HTMLElement) {
     target.addEventListener('keydown', (e) => {
-      if (!GAME_KEYS[e.code]) return;
+      const action = keys.get(e.code);
+      if (!action) return;
       e.preventDefault();
-      if (e.repeat) return;
-      this.held.add(e.code);
-      if (e.code === 'Space' || e.code === 'Enter') {
-        this.jumpQueued = true;
-        this.commands.push('confirm');
-      } else if (e.code === 'KeyP' || e.code === 'Escape') {
-        this.commands.push('pause');
-      } else if (e.code === 'KeyR') {
-        this.commands.push('restart');
-      }
+      if (!e.repeat) this.press(e.code, action);
     });
     target.addEventListener('keyup', (e) => this.held.delete(e.code));
-    target.addEventListener('blur', () => this.held.clear());
+    target.addEventListener('blur', () => {
+      this.held.clear();
+      this.commands = [];
+      this.resetTouch();
+    });
+
+    for (const button of controls.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
+      const action = button.getAttribute('data-action') as Action;
+      button.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        button.setPointerCapture(e.pointerId);
+        this.press(e.pointerId, action);
+        button.classList.add('held');
+      });
+      const release = (e: PointerEvent) => {
+        this.held.delete(e.pointerId);
+        if (!this.isHeld(action)) button.classList.remove('held');
+      };
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('lostpointercapture', release);
+    }
   }
 
-  /** Snapshot for one physics step; the jump press is consumed. */
+  private press(source: string | number, action: Action): void {
+    this.held.set(source, action);
+    switch (action) {
+      case 'jump':
+        this.jumpQueued = true;
+        this.commands.push('confirm');
+        break;
+      case 'roll':
+        this.setRolling(!this.rolling);
+        break;
+      case 'confirm':
+      case 'pause':
+      case 'restart':
+        this.commands.push(action);
+    }
+  }
+
+  private setRolling(on: boolean): void {
+    this.rolling = on;
+    this.controls.querySelector('[data-action="roll"]')?.setAttribute('aria-pressed', String(on));
+  }
+
+  resetTouch(keepRolling = false): void {
+    for (const source of this.held.keys()) if (typeof source === 'number') this.held.delete(source);
+    for (const button of this.controls.querySelectorAll('.held')) button.classList.remove('held');
+    if (!keepRolling) this.setRolling(false);
+    this.jumpQueued = false;
+  }
+
+  private isHeld(action: Action): boolean {
+    for (const value of this.held.values()) if (value === action) return true;
+    return false;
+  }
+
   ballInput(): BallInput {
-    const input: BallInput = {
-      left: this.held.has('ArrowLeft'),
-      right: this.held.has('ArrowRight'),
-      up: this.held.has('ArrowUp'),
-      down: this.held.has('ArrowDown'),
-      jumpHeld: this.held.has('Space') || this.held.has('Enter'),
+    const down = this.isHeld('brake');
+    const input = {
+      left: this.isHeld('left'),
+      right: this.isHeld('right'),
+      up: this.isHeld('up') || (this.rolling && !down),
+      down,
+      jumpHeld: this.isHeld('jump'),
       jumpPressed: this.jumpQueued,
     };
     this.jumpQueued = false;
     return input;
   }
 
-  /** Commands since the last call; clears any pending jump so menu keys don't leak into play. */
   takeCommands(): Command[] {
     const out = this.commands;
     this.commands = [];
     return out;
-  }
-
-  clearJump(): void {
-    this.jumpQueued = false;
   }
 }

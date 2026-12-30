@@ -37,6 +37,7 @@ interface Star {
 export type Screen = 'title' | 'game';
 
 export interface FrameInfo {
+  touch: boolean;
   screen: Screen;
   arcade: Arcade;
   highScore: number;
@@ -61,9 +62,9 @@ export class Renderer {
     for (let i = 0; i < 260; i++) this.stars.push(randomStar(Math.random() * 140));
   }
 
-  resize(): void {
+  resize(width: number, height: number): void {
     const dpr = window.devicePixelRatio || 1;
-    const scale = Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H);
+    const scale = Math.min(width / VIEW_W, height / VIEW_H);
     this.canvas.style.width = `${Math.floor(VIEW_W * scale)}px`;
     this.canvas.style.height = `${Math.floor(VIEW_H * scale)}px`;
     this.canvas.width = Math.floor(VIEW_W * scale * dpr);
@@ -434,7 +435,7 @@ export class Renderer {
     if (f.courseTime < 2.6 && a.phase === 'playing') {
       ctx.globalAlpha = Math.min(1, (2.6 - f.courseTime) * 1.5);
       center(ctx, a.course.name.toUpperCase(), VIEW_H / 2 - 40, 54, HUD_TEXT);
-      center(ctx, 'Hold ↑ to roll', VIEW_H / 2 + 6, 22, HUD_ACCENT);
+      center(ctx, f.touch ? 'Tap Roll to accelerate' : 'Hold ↑ to roll', VIEW_H / 2 + 6, f.touch ? 32 : 22, HUD_ACCENT);
       ctx.globalAlpha = 1;
     }
   }
@@ -449,25 +450,25 @@ export class Renderer {
     switch (a.phase) {
       case 'paused':
         center(ctx, 'PAUSED', mid - 20, 60, HUD_TEXT);
-        center(ctx, 'P / Esc to resume   ·   R to restart the course', mid + 30, 22, HUD_ACCENT);
+        center(ctx, f.touch ? 'Resume or restart the course' : 'P / Esc to resume   ·   R to restart the course', mid + 30, 22, HUD_ACCENT);
         break;
       case 'cleared':
         center(ctx, 'COURSE CLEAR', mid - 70, 60, TILE_STYLE[Tile.Boost].edge);
         center(ctx, `Time left ${a.timeLeft.toFixed(2)}s  ×${a.course.multiplier}   →   +${a.lastBonus}`, mid - 10, 26, HUD_TEXT);
         center(ctx, `Carried into the next course: ${a.timeLeft.toFixed(2)}s and ${a.jumps} jump${a.jumps === 1 ? '' : 's'}`, mid + 30, 22, HUD_ACCENT);
-        center(ctx, 'Press Enter', mid + 90, 24, HUD_TEXT);
+        center(ctx, f.touch ? 'Tap Continue' : 'Press Enter', mid + 90, 24, HUD_TEXT);
         break;
       case 'gameover':
         center(ctx, 'OUT OF TIME', mid - 70, 64, HUD_WARN);
         center(ctx, `Score ${a.score}`, mid - 10, 30, HUD_TEXT);
         center(ctx, a.score >= f.highScore && a.score > 0 ? 'New high score!' : `High score ${f.highScore}`, mid + 30, 22, HUD_ACCENT);
-        center(ctx, 'Press Enter', mid + 90, 24, HUD_TEXT);
+        center(ctx, f.touch ? 'Tap Continue' : 'Press Enter', mid + 90, 24, HUD_TEXT);
         break;
       case 'victory':
         center(ctx, 'ALL ORBITS COMPLETE', mid - 70, 58, TILE_STYLE[Tile.Swap].edge);
         center(ctx, `Final score ${a.score}  (last bonus +${a.lastBonus})`, mid - 10, 30, HUD_TEXT);
         center(ctx, a.score >= f.highScore ? 'New high score!' : `High score ${f.highScore}`, mid + 30, 22, HUD_ACCENT);
-        center(ctx, 'Press Enter', mid + 90, 24, HUD_TEXT);
+        center(ctx, f.touch ? 'Tap Continue' : 'Press Enter', mid + 90, 24, HUD_TEXT);
         break;
       default:
         break;
@@ -507,9 +508,15 @@ export class Renderer {
       ctx.textAlign = 'left';
       ctx.fillText(text, x + 48, y + 20);
     });
-    center(ctx, '← →  steer     ↑ ↓  speed     Space / Enter  jump (hold = higher)     P  pause     R  restart', 470, 19, HUD_TEXT);
-    center(ctx, '7 jumps per course · leftover time and jumps carry over · black gaps are holes', 502, 18, HUD_ACCENT);
-    if (Math.floor(f.time * 2) % 2 === 0) center(ctx, 'PRESS ENTER TO LAUNCH', 580, 30, HUD_TEXT);
+    if (f.touch) {
+      center(ctx, 'Tap Roll to accelerate · Tap again to coast', 470, 38, HUD_TEXT);
+      center(ctx, 'Steer with ◀ ▶ · Hold Brake to slow down', 522, 38, HUD_ACCENT);
+      center(ctx, 'Hold Jump for more height', 574, 38, HUD_TEXT);
+    } else {
+      center(ctx, '← →  steer     ↑ ↓  speed     Space / Enter  jump (hold = higher)     P  pause     R  restart', 470, 19, HUD_TEXT);
+      center(ctx, '7 jumps per course · leftover time and jumps carry over · black gaps are holes', 502, 18, HUD_ACCENT);
+      if (Math.floor(f.time * 2) % 2 === 0) center(ctx, 'PRESS ENTER TO LAUNCH', 580, 30, HUD_TEXT);
+    }
     if (f.highScore > 0) center(ctx, `High score ${f.highScore}`, 630, 20, HUD_ACCENT);
   }
 }
