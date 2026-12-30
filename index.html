@@ -2,8 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Orbital Roll</title>
+    <link rel="stylesheet" href="./controls.css" />
     <style>
       html,
       body {
@@ -24,7 +25,23 @@
     </style>
   </head>
   <body>
-    <canvas id="game" tabindex="0" aria-label="Orbital Roll game"></canvas>
+    <div id="stage">
+      <canvas id="game" tabindex="0" aria-label="Orbital Roll game"></canvas>
+    </div>
+    <div id="controls" role="group" aria-label="Game controls">
+      <div class="play">
+        <button data-action="left" aria-label="Move left">◀</button>
+        <button data-action="right" aria-label="Move right">▶</button>
+        <button data-action="pause">Pause</button>
+        <button data-action="roll" aria-pressed="false" aria-label="Roll, start auto acceleration">Roll</button>
+        <button data-action="brake" aria-label="Brake, hold to slow down">Brake</button>
+        <button data-action="jump" aria-label="Jump, hold">Jump</button>
+      </div>
+      <button class="launch" data-action="confirm">Launch</button>
+      <button class="continue" data-action="confirm">Continue</button>
+      <button class="resume" data-action="pause">Resume</button>
+      <button class="restart" data-action="restart">Restart</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

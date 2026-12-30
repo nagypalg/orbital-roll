@@ -1,0 +1,102 @@
+#controls, #controls > * { display: none; }
+
+body[data-mode] {
+  --rail: clamp(88px, 13vw, 150px);
+  --columns: var(--rail) minmax(0, 1fr) var(--rail);
+  display: grid;
+  grid-template-columns: var(--columns);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The canvas never contributes to the measured track size. */
+[data-mode] #stage {
+  grid-area: 1 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+[data-mode] canvas { flex: none; }
+[data-mode] #controls {
+  display: grid;
+  grid-area: 1 / 1 / 2 / -1;
+  grid-template-columns: var(--columns);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  max-height: 360px;
+  align-self: end;
+  height: 100%;
+  pointer-events: none;
+}
+[data-mode="playing"] #controls .play { display: contents; }
+[data-mode="paused"] #controls :is(.restart, .resume),
+[data-mode="title"] #controls .launch,
+:is([data-mode="cleared"], [data-mode="gameover"], [data-mode="victory"]) #controls .continue {
+  display: block;
+}
+
+#controls button {
+  --ink: #61faff;
+  grid-area: 3 / 3;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  margin: 6px;
+  padding: 0;
+  min-width: 0;
+  border: 2px solid currentColor;
+  border-radius: 15px 5px;
+  color: var(--ink);
+  background: linear-gradient(#1a1940, #090921);
+  box-shadow: inset 0 0 14px #665cff44, 0 3px 0 #35305e, 0 0 7px #625cff66;
+  font: bold clamp(12px, 1.65vw, 19px) monospace;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px currentColor;
+}
+#controls [data-action="left"], #controls [data-action="right"] {
+  grid-area: 2 / 1;
+  font: 30px sans-serif;
+}
+#controls [data-action="right"], #controls .restart { grid-area: 3 / 1; }
+#controls .play [data-action="pause"] { grid-area: 1 / 1; --ink: #c6baff; }
+#controls [data-action="roll"] { grid-area: 1 / 3; --ink: #79ffab; }
+#controls [data-action="brake"] { grid-area: 2 / 3; --ink: #ff91bb; }
+#controls [data-action="jump"] { --ink: #ffe479; }
+#controls button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+#controls button:is(.held, :active), #controls [data-action="roll"][aria-pressed="true"] {
+  color: #08071c;
+  background: var(--ink);
+  box-shadow: 0 0 12px var(--ink);
+  border-color: white;
+  text-shadow: none;
+  transform: translateY(2px);
+}
+
+@media (orientation: portrait) {
+  body[data-mode] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) clamp(136px, 24vh, 220px);
+  }
+  [data-mode] #stage { grid-area: 1 / 1; }
+  [data-mode] #controls {
+    grid-area: 2 / 1;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  #controls button { grid-area: 1 / 1 / 3 / 4; font-size: clamp(14px, 4vw, 21px); }
+  #controls .restart { grid-area: 2 / 1 / 3 / 4; }
+  #controls .resume { grid-area: 1 / 1 / 2 / 4; }
+  #controls .play [data-action="pause"] { grid-area: 1 / 2; }
+  #controls [data-action="roll"] { grid-area: 1 / 1; }
+  #controls [data-action="right"] { grid-area: 2 / 2; }
+  #controls [data-action="brake"] { grid-area: 1 / 3; }
+  #controls [data-action="jump"] { grid-area: 2 / 3; }
+}
