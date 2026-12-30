@@ -52,7 +52,7 @@ export class GameInput {
     switch (action) {
       case 'jump':
         this.jumpQueued = true;
-        this.commands.push('confirm');
+        this.confirm();
         break;
       case 'roll':
         this.setRolling(!this.rolling);
@@ -62,6 +62,10 @@ export class GameInput {
       case 'restart':
         this.commands.push(action);
     }
+  }
+
+  confirm(): void {
+    this.commands.push('confirm');
   }
 
   private setRolling(on: boolean): void {

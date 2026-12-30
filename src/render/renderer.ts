@@ -515,7 +515,7 @@ export class Renderer {
     } else {
       center(ctx, '← →  steer     ↑ ↓  speed     Space / Enter  jump (hold = higher)     P  pause     R  restart', 470, 19, HUD_TEXT);
       center(ctx, '7 jumps per course · leftover time and jumps carry over · black gaps are holes', 502, 18, HUD_ACCENT);
-      if (Math.floor(f.time * 2) % 2 === 0) center(ctx, 'PRESS ENTER TO LAUNCH', 580, 30, HUD_TEXT);
+      center(ctx, 'PRESS ENTER OR CLICK TO LAUNCH', 580, 30, HUD_TEXT);
     }
     if (f.highScore > 0) center(ctx, `High score ${f.highScore}`, 630, 20, HUD_ACCENT);
   }
