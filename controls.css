@@ -39,6 +39,17 @@ body[data-mode] {
   pointer-events: none;
 }
 [data-mode="playing"] #controls .play { display: contents; }
+body[data-mode="playing"] {
+  --play-gap: 7px;
+  --play-button-height: clamp(44px, 15dvh, 68px);
+}
+[data-mode="playing"] #controls {
+  grid-template-rows: var(--play-button-height) minmax(0, 1fr) repeat(3, var(--play-button-height));
+  row-gap: var(--play-gap);
+  box-sizing: border-box;
+  padding-block: var(--play-gap);
+  max-height: none;
+}
 [data-mode="paused"] #controls :is(.restart, .resume),
 [data-mode="title"] #controls .launch,
 :is([data-mode="cleared"], [data-mode="gameover"], [data-mode="victory"]) #controls .continue {
@@ -63,15 +74,15 @@ body[data-mode] {
   text-transform: uppercase;
   text-shadow: 0 0 8px currentColor;
 }
-#controls [data-action="left"], #controls [data-action="right"] {
-  grid-area: 2 / 1;
-  font: 30px sans-serif;
-}
-#controls [data-action="right"], #controls .restart { grid-area: 3 / 1; }
+#controls .play button { margin: 0 var(--play-gap); }
+#controls [data-action="left"], #controls [data-action="right"] { font: 30px sans-serif; }
+#controls [data-action="left"] { grid-area: 5 / 1; }
+#controls [data-action="right"] { grid-area: 5 / 3; }
+#controls .restart { grid-area: 3 / 1; }
 #controls .play [data-action="pause"] { grid-area: 1 / 1; --ink: #c6baff; }
-#controls [data-action="roll"] { grid-area: 1 / 3; --ink: #79ffab; }
-#controls [data-action="brake"] { grid-area: 2 / 3; --ink: #ff91bb; }
-#controls [data-action="jump"] { --ink: #ffe479; }
+#controls [data-action="roll"] { grid-area: 3 / 1; --ink: #79ffab; }
+#controls [data-action="brake"] { grid-area: 4 / 1; --ink: #ff91bb; }
+#controls [data-action="jump"] { grid-area: 4 / 3; --ink: #ffe479; }
 #controls button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 #controls button:is(.held, :active), #controls [data-action="roll"][aria-pressed="true"] {
   color: #08071c;
@@ -88,7 +99,7 @@ body[data-mode] {
     grid-template-rows: minmax(0, 1fr) clamp(136px, 24vh, 220px);
   }
   [data-mode] #stage { grid-area: 1 / 1; }
-  [data-mode] #controls {
+  [data-mode]:not([data-mode="playing"]) #controls {
     grid-area: 2 / 1;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -96,9 +107,10 @@ body[data-mode] {
   #controls button { grid-area: 1 / 1 / 3 / 4; font-size: clamp(14px, 4vw, 21px); }
   #controls .restart { grid-area: 2 / 1 / 3 / 4; }
   #controls .resume { grid-area: 1 / 1 / 2 / 4; }
-  #controls .play [data-action="pause"] { grid-area: 1 / 2; }
-  #controls [data-action="roll"] { grid-area: 1 / 1; }
-  #controls [data-action="right"] { grid-area: 2 / 2; }
-  #controls [data-action="brake"] { grid-area: 1 / 3; }
-  #controls [data-action="jump"] { grid-area: 2 / 3; }
+  body[data-mode="playing"] {
+    --rail: calc(clamp(54px, 17vw, 78px) + 2 * var(--play-gap));
+    --play-button-height: clamp(46px, 8dvh, 62px);
+    grid-template-rows: minmax(0, 1fr) calc(3 * var(--play-button-height) + 4 * var(--play-gap));
+  }
+  [data-mode="playing"] #controls { grid-area: 1 / 1 / -1 / -1; }
 }
