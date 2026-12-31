@@ -6,7 +6,7 @@ A browser arcade racer: roll an orb down a five-lane track floating in space, us
 
 ## Controls
 
-**Phone or tablet:** Tap **Launch**, then **Roll** to keep accelerating without holding a button. Tap Roll again to coast. Hold **Brake** to slow down. Hold ◀ or ▶ to steer while tapping **Jump** with your other thumb. Hold Jump for more height. Tap **Pause** to resume or restart the course. Turn your phone sideways for a larger view of the track.
+**Phone or tablet:** Tap **Launch**, then **Roll** to accelerate. Tap Roll again to coast. The steering arrows sit at the bottom left and right. **Roll** and **Brake** are above the left arrow, and **Jump** is above the right arrow. Hold Brake to slow down or Jump to gain more height. Tap **Pause** in the top left to resume or restart the course. Turn your phone sideways for a larger view of the track.
 
 On supported browsers, the first **Launch** tap enters fullscreen. Browsers require a tap or click before the game can enter fullscreen. If fullscreen is unavailable or blocked, the game still starts.
 
