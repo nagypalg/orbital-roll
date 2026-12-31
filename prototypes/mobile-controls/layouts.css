@@ -1,0 +1,100 @@
+body[data-layout] {
+  --picker-height: 46px;
+  padding-top: calc(env(safe-area-inset-top) + var(--picker-height));
+}
+
+#layouts {
+  position: absolute;
+  z-index: 1;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) auto env(safe-area-inset-left);
+  height: var(--picker-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #100e26;
+}
+#layouts button {
+  min-height: 36px;
+  padding: 0 clamp(5px, 2vw, 14px);
+  border: 1px solid #67618c;
+  border-radius: 6px;
+  background: #17142d;
+  color: #e4dfff;
+  font: 600 clamp(11px, 3vw, 14px) monospace;
+}
+#layouts button[aria-pressed="true"] {
+  background: #61faff;
+  color: #08071c;
+  border-color: #61faff;
+}
+
+[data-mode="playing"] #controls {
+  position: relative;
+  grid-area: 1 / 1 / -1 / -1;
+  max-height: none;
+}
+[data-mode="playing"] #controls .play button {
+  position: absolute;
+  grid-area: auto;
+  margin: 0;
+  inline-size: var(--button-width);
+  block-size: var(--button-height);
+}
+[data-mode="playing"] {
+  --edge: 7px;
+  --button-width: calc(var(--rail) - 2 * var(--edge));
+  --button-height: clamp(44px, 15dvh, 68px);
+  --steer-height: var(--button-height);
+  --steer-top: auto;
+  --steer-bottom: var(--edge);
+}
+[data-mode="playing"] #controls button:is([data-action="left"], [data-action="right"]) {
+  top: var(--steer-top);
+  bottom: var(--steer-bottom);
+  height: var(--steer-height);
+}
+#controls button[data-action="left"], #controls button[data-action="roll"], #controls button[data-action="pause"] { left: var(--edge); }
+#controls button[data-action="right"], #controls button[data-action="brake"], #controls button[data-action="jump"] { right: var(--edge); }
+#controls button[data-action="pause"] { top: var(--edge); }
+#controls button[data-action="roll"], #controls button[data-action="brake"] { bottom: calc(2 * var(--edge) + var(--button-height)); }
+#controls button[data-action="jump"] { bottom: calc(3 * var(--edge) + 2 * var(--button-height)); }
+
+[data-layout="midway"][data-mode="playing"] {
+  --steer-top: calc(46% - var(--steer-height) / 2);
+  --steer-bottom: auto;
+}
+[data-layout="rails"][data-mode="playing"] {
+  --steer-bottom: auto;
+}
+:is([data-layout="midway"], [data-layout="rails"]) #controls button[data-action="jump"] { bottom: var(--edge); }
+:is([data-layout="midway"], [data-layout="rails"]) #controls button[data-action="roll"] { bottom: var(--edge); }
+
+@media (orientation: landscape) {
+  [data-layout="rails"][data-mode="playing"] {
+    --steer-top: calc(2 * var(--edge) + var(--button-height));
+    --steer-height: min(38%, calc(100% - 5 * var(--edge) - 3 * var(--button-height)));
+  }
+  [data-layout="midway"][data-mode="playing"] {
+    --steer-top: max(calc(2 * var(--edge) + var(--button-height)), calc(39% - var(--steer-height) / 2));
+  }
+}
+
+@media (orientation: portrait) {
+  body[data-mode="playing"] {
+    --button-width: clamp(54px, 17vw, 78px);
+    --button-height: clamp(46px, 8dvh, 62px);
+    grid-template-rows: minmax(0, 1fr) calc(2 * var(--button-height) + 3 * var(--edge));
+  }
+  [data-mode="playing"] #controls button[data-action="pause"] { left: auto; right: var(--edge); }
+  [data-layout="corners"] #controls button[data-action="jump"] { bottom: var(--edge); right: calc(50% - var(--button-width) / 2); }
+  [data-layout="midway"] #controls button[data-action="brake"],
+  [data-layout="rails"] #controls button[data-action="brake"] { bottom: var(--edge); right: calc(50% - var(--button-width) / 2); }
+  [data-layout="rails"][data-mode="playing"] { --steer-top: 37%; --steer-height: 34%; }
+  :is([data-layout="midway"], [data-layout="rails"]) #controls button:is([data-action="left"], [data-action="right"]) {
+    background: linear-gradient(#1a1940b8, #090921cf);
+  }
+  :is([data-layout="midway"], [data-layout="rails"]) #controls button:is([data-action="left"], [data-action="right"]):is(.held, :active) {
+    background: var(--ink);
+  }
+}

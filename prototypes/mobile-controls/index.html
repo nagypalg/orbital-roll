@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Orbital Roll | Mobile controls lab</title>
+    <link rel="stylesheet" href="../../controls.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #04030c;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        display: block;
+        outline: none;
+      }
+    </style>
+    <link rel="stylesheet" href="./layouts.css" />
+  </head>
+  <body data-layout="corners">
+    <nav id="layouts" aria-label="Mobile control layout">
+      <button type="button" value="corners" aria-pressed="true">A · Corners</button>
+      <button type="button" value="midway" aria-pressed="false">B · Midway</button>
+      <button type="button" value="rails" aria-pressed="false">C · Edge pads</button>
+    </nav>
+    <div id="stage">
+      <canvas id="game" tabindex="0" aria-label="Orbital Roll game"></canvas>
+    </div>
+    <div id="controls" role="group" aria-label="Game controls">
+      <div class="play">
+        <button data-action="left" aria-label="Move left">◀</button>
+        <button data-action="right" aria-label="Move right">▶</button>
+        <button data-action="pause">Pause</button>
+        <button data-action="roll" aria-pressed="false" aria-label="Roll, start auto acceleration">Roll</button>
+        <button data-action="brake" aria-label="Brake, hold to slow down">Brake</button>
+        <button data-action="jump" aria-label="Jump, hold">Jump</button>
+      </div>
+      <button class="launch">Launch</button>
+      <button class="continue" data-action="confirm">Continue</button>
+      <button class="resume" data-action="pause">Resume</button>
+      <button class="restart" data-action="restart">Restart</button>
+    </div>
+    <script type="module">
+      const layouts = document.querySelectorAll('#layouts button');
+      const select = (name) => {
+        document.body.dataset.layout = name;
+        for (const button of layouts) button.setAttribute('aria-pressed', button.value === name);
+      };
+      for (const button of layouts) button.addEventListener('click', () => select(button.value));
+      const { searchParams } = new URL(location.href);
+      const initial = searchParams.get('layout');
+      if (Array.from(layouts).some((button) => button.value === initial)) select(initial);
+      searchParams.set('touch', '');
+      history.replaceState(null, '', `?${searchParams}`);
+      import('/src/main.ts');
+    </script>
+  </body>
+</html>
