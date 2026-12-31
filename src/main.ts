@@ -9,16 +9,22 @@ const HIGH_SCORE_KEY = 'orbital-roll.highscore';
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new Renderer(canvas);
 const stage = document.getElementById('stage')!;
-let touch = new URLSearchParams(location.search).has('touch') ||
+const startupTouch = new URLSearchParams(location.search).has('touch') ||
   navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+let touch = startupTouch;
 const input = new GameInput(window, document.getElementById('controls')!);
 
 let screen: Screen = 'title';
-canvas.addEventListener('click', () => {
+function launchFromTitle(event: MouseEvent): void {
   if (screen !== 'title') return;
+  if (event.isTrusted && startupTouch && document.fullscreenEnabled && !document.fullscreenElement) {
+    void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  }
   touch = true;
   input.confirm();
-});
+}
+canvas.addEventListener('click', launchFromTitle);
+document.querySelector<HTMLButtonElement>('#controls .launch')?.addEventListener('click', launchFromTitle);
 let arcade: Arcade = createArcade(COURSES);
 let highScore = Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
 let courseTime = 0;
