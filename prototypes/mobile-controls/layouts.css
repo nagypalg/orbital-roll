@@ -33,6 +33,7 @@ body[data-layout] {
   position: relative;
   grid-area: 1 / 1 / -1 / -1;
   max-height: none;
+  padding-block: 0;
 }
 [data-mode="playing"] #controls .play button {
   position: absolute;
@@ -84,7 +85,7 @@ body[data-layout] {
 }
 
 @media (orientation: portrait) {
-  body[data-mode="playing"] {
+  body[data-layout][data-mode="playing"] {
     --button-width: clamp(54px, 17vw, 78px);
     --button-height: clamp(46px, 8dvh, 62px);
     grid-template-rows: minmax(0, 1fr) calc(2 * var(--button-height) + 3 * var(--edge));
