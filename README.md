@@ -8,6 +8,8 @@ A browser arcade racer: roll an orb down a five-lane track floating in space, us
 
 **Phone or tablet:** Tap **Launch**, then **Roll** to keep accelerating without holding a button. Tap Roll again to coast. Hold **Brake** to slow down. Hold ◀ or ▶ to steer while tapping **Jump** with your other thumb. Hold Jump for more height. Tap **Pause** to resume or restart the course. Turn your phone sideways for a larger view of the track.
 
+On supported browsers, the first **Launch** tap enters fullscreen. Browsers require a tap or click before the game can enter fullscreen. If fullscreen is unavailable or blocked, the game still starts.
+
 **Keyboard:**
 
 | Key | Action |
@@ -42,6 +44,8 @@ npm run dev      # local dev server
 npm test         # rules, physics and course-solvability tests
 npm run build    # static site in dist/
 ```
+
+To test the touch layout and first-tap fullscreen on desktop, open <http://localhost:5173/?touch> and click **Launch**.
 
 ## License
 
