@@ -57,8 +57,11 @@ body[data-layout] {
 #controls button[data-action="left"], #controls button[data-action="roll"], #controls button[data-action="pause"] { left: var(--edge); }
 #controls button[data-action="right"], #controls button[data-action="brake"], #controls button[data-action="jump"] { right: var(--edge); }
 #controls button[data-action="pause"] { top: var(--edge); }
-#controls button[data-action="roll"], #controls button[data-action="brake"] { bottom: calc(2 * var(--edge) + var(--button-height)); }
-#controls button[data-action="jump"] { bottom: calc(3 * var(--edge) + 2 * var(--button-height)); }
+#controls button[data-action="brake"] { bottom: calc(2 * var(--edge) + var(--button-height)); }
+
+[data-layout="corners"] #controls button[data-action="roll"] { bottom: calc(3 * var(--edge) + 2 * var(--button-height)); }
+[data-layout="corners"] #controls button[data-action="brake"] { left: var(--edge); right: auto; }
+[data-layout="corners"] #controls button[data-action="jump"] { bottom: calc(2 * var(--edge) + var(--button-height)); }
 
 [data-layout="midway"][data-mode="playing"] {
   --steer-top: calc(46% - var(--steer-height) / 2);
@@ -86,8 +89,10 @@ body[data-layout] {
     --button-height: clamp(46px, 8dvh, 62px);
     grid-template-rows: minmax(0, 1fr) calc(2 * var(--button-height) + 3 * var(--edge));
   }
-  [data-mode="playing"] #controls button[data-action="pause"] { left: auto; right: var(--edge); }
-  [data-layout="corners"] #controls button[data-action="jump"] { bottom: var(--edge); right: calc(50% - var(--button-width) / 2); }
+  body[data-layout="corners"][data-mode="playing"] {
+    grid-template-rows: minmax(0, 1fr) calc(3 * var(--button-height) + 4 * var(--edge));
+  }
+  :is([data-layout="midway"], [data-layout="rails"]) #controls button[data-action="pause"] { left: auto; right: var(--edge); }
   [data-layout="midway"] #controls button[data-action="brake"],
   [data-layout="rails"] #controls button[data-action="brake"] { bottom: var(--edge); right: calc(50% - var(--button-width) / 2); }
   [data-layout="rails"][data-mode="playing"] { --steer-top: 37%; --steer-height: 34%; }

@@ -6,7 +6,7 @@ Tap **Launch**, then **Roll** to start driving. Use the three buttons at the top
 
 | Layout | Steering | Other controls |
 | --- | --- | --- |
-| A · Corners | Low on opposite edges. Keeps the track clear in both orientations. | In portrait, Jump sits between the arrows. In landscape, Jump and Brake stack above the right arrow. |
+| A · Corners | Low on opposite edges. Keeps the track clear in both orientations. | Roll and Brake stack above the left arrow. Jump sits above the right arrow. Pause is at the top left. |
 | B · Midway | Compact buttons farther up on each edge. In portrait, they overlap the track edges. | A separate row below the arrows in portrait. In landscape, Jump and Brake are below the right arrow. |
 | C · Edge pads | Tall edge buttons give your thumbs more room to land. In portrait, they cover more of the outer lanes than Midway. | Same placement as Midway. |
 
